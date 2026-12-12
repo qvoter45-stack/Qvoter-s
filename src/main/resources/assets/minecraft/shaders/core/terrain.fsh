@@ -66,8 +66,10 @@ void main() {
     float cbMark = cbLit * cbBright * step(0.99, texel.a) * (1.0 - glowbloomBlended);
     float gbOn = step(0.5, cbMark);
     fragColor.a = mix(fragColor.a, GLOWBLOOM_MARK, gbOn);
-    // glowing pixels: no side shading, no fog (plain texture colour)
-    fragColor.rgb = mix(fragColor.rgb, texel.rgb, gbOn);
+    // Light-emitting surfaces (level 15: lava, glowstone, froglights, lamps, emissive overlays):
+    // the WHOLE face is drawn flat - no side shading, no ambient occlusion, no fog.
+    float gbEmitter = step(14.5, blockLightLevel) * step(0.99, texel.a) * (1.0 - glowbloomBlended);
+    fragColor.rgb = mix(fragColor.rgb, texel.rgb, max(gbOn, gbEmitter));
     #endif
     #endif
 }
