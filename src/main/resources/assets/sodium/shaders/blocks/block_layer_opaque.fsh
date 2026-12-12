@@ -122,7 +122,7 @@ void main() {
     const float gbBlended = 0.0;
     #endif
     float gbLit = step(13.5, v_BlockLight);
-    float gbBright = smoothstep(0.62, 0.80, max(texel.r, max(texel.g, texel.b)));
+    float gbBright = max(smoothstep(0.62, 0.80, max(texel.r, max(texel.g, texel.b))), step(14.5, v_BlockLight)); // level-15 emitters: every pixel glows
     float gbMark = gbLit * gbBright * step(0.99, texel.a) * (1.0 - gbBlended);
     float gbOn = step(0.5, gbMark);
     fragColor.a = mix(fragColor.a, 0.5, gbOn);

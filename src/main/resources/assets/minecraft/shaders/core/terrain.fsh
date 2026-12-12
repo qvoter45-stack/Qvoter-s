@@ -62,7 +62,7 @@ void main() {
     // glowing = lit by a light source of level 14-15 (emissive models, lanterns, lava, lamps)
     // and the texture itself is bright (so dull stone next to lava is not marked)
     float cbLit = step(13.5, blockLightLevel);
-    float cbBright = smoothstep(0.62, 0.80, max(texel.r, max(texel.g, texel.b)));
+    float cbBright = max(smoothstep(0.62, 0.80, max(texel.r, max(texel.g, texel.b))), step(14.5, blockLightLevel)); // level-15 emitters: every pixel glows
     float cbMark = cbLit * cbBright * step(0.99, texel.a) * (1.0 - glowbloomBlended);
     float gbOn = step(0.5, cbMark);
     fragColor.a = mix(fragColor.a, GLOWBLOOM_MARK, gbOn);
