@@ -1,5 +1,6 @@
 package com.glowbloom.mixin;
 
+import com.glowbloom.shader.SodiumShaderPatcher;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;
