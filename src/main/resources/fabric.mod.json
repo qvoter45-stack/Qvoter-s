@@ -19,6 +19,13 @@
     }
   ],
   "suggests": {
-    "sodium": "0.9.3"
+    "sodium": "0.9.3",
+    "modmenu": "*",
+    "yet_another_config_lib_v3": "*"
+  },
+  "entrypoints": {
+    "modmenu": [
+      "com.glowbloom.config.GlowBloomModMenu"
+    ]
   }
 }

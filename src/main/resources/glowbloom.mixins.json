@@ -4,6 +4,7 @@
   "package": "com.glowbloom.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "PostPassMixin",
     "SodiumBlockRenderContextMixin"
   ],
   "injectors": {

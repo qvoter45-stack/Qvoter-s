@@ -124,6 +124,9 @@ void main() {
     float gbLit = step(13.5, v_BlockLight);
     float gbBright = max(smoothstep(0.62, 0.80, max(texel.r, max(texel.g, texel.b))), step(14.5, v_BlockLight)); // level-15 emitters: every pixel glows
     float gbMark = gbLit * gbBright * step(0.99, texel.a) * (1.0 - gbBlended);
+    // Bright cyan pixels (the glowing dots of sculk) glow even in total darkness.
+    float gbCyan = step(0.55, texel.g) * step(0.55, texel.b) * (1.0 - smoothstep(0.30, 0.45, texel.r));
+    gbMark = max(gbMark, gbCyan * step(0.99, texel.a) * (1.0 - gbBlended));
     float gbOn = step(0.5, gbMark);
     fragColor.a = mix(fragColor.a, 0.5, gbOn);
     // Light-emitting surfaces (level 15): whole face drawn flat - no side shading, no AO, no fog.

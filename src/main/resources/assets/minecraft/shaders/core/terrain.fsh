@@ -64,6 +64,9 @@ void main() {
     float cbLit = step(13.5, blockLightLevel);
     float cbBright = max(smoothstep(0.62, 0.80, max(texel.r, max(texel.g, texel.b))), step(14.5, blockLightLevel)); // level-15 emitters: every pixel glows
     float cbMark = cbLit * cbBright * step(0.99, texel.a) * (1.0 - glowbloomBlended);
+    // Bright cyan pixels (the glowing dots of sculk) glow even in total darkness.
+    float cbCyan = step(0.55, texel.g) * step(0.55, texel.b) * (1.0 - smoothstep(0.30, 0.45, texel.r));
+    cbMark = max(cbMark, cbCyan * step(0.99, texel.a) * (1.0 - glowbloomBlended));
     float gbOn = step(0.5, cbMark);
     fragColor.a = mix(fragColor.a, GLOWBLOOM_MARK, gbOn);
     // Light-emitting surfaces (level 15: lava, glowstone, froglights, lamps, emissive overlays):

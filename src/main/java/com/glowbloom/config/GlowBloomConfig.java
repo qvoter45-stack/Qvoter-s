@@ -1,0 +1,89 @@
+package com.glowbloom.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.renderer.UniformValue;
+import org.joml.Vector4f;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** User settings, stored in config/glowbloom.json. Values are injected into the post-effect uniforms. */
+public final class GlowBloomConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static GlowBloomConfig instance;
+
+    /** Master switch. */
+    public boolean enabled = true;
+    /** Overall bloom strength. */
+    public float intensity = 1.0f;
+    /** How far the glow spreads (scales the wide blur levels). */
+    public float spread = 1.0f;
+    /** Brightness of glowing sources (ores, lava, glowstone...) that is fed into the blur. */
+    public float sourceBoost = 1.5f;
+    /** Glow for ordinary bright things that are not marked as emissive (0 = off). */
+    public float fallback = 0.2f;
+
+    public static synchronized GlowBloomConfig get() {
+        if (instance == null) {
+            instance = load();
+        }
+        return instance;
+    }
+
+    private static Path path() {
+        return FabricLoader.getInstance().getConfigDir().resolve("glowbloom.json");
+    }
+
+    private static GlowBloomConfig load() {
+        Path p = path();
+        if (Files.exists(p)) {
+            try (Reader r = Files.newBufferedReader(p)) {
+                GlowBloomConfig c = GSON.fromJson(r, GlowBloomConfig.class);
+                if (c != null) {
+                    return c;
+                }
+            } catch (Exception ignored) {
+                // fall through to defaults
+            }
+        }
+        return new GlowBloomConfig();
+    }
+
+    public synchronized void save() {
+        try (Writer w = Files.newBufferedWriter(path())) {
+            GSON.toJson(this, w);
+        } catch (IOException ignored) {
+            // best effort
+        }
+    }
+
+    /** Called from PostPassMixin: swaps the uniform groups of our two passes for the configured values. */
+    public static Map<String, List<UniformValue>> tune(Map<String, List<UniformValue>> groups) {
+        if (!groups.containsKey("PrefilterConfig") && !groups.containsKey("CompositeConfig")) {
+            return groups;
+        }
+        GlowBloomConfig c = get();
+        float on = c.enabled ? 1.0f : 0.0f;
+        Map<String, List<UniformValue>> out = new HashMap<>(groups);
+        if (groups.containsKey("PrefilterConfig")) {
+            out.put("PrefilterConfig", List.of(
+                    new UniformValue.Vec4Uniform(new Vector4f(0.85f, 0.15f, 0.75f, c.fallback * on)),
+                    new UniformValue.Vec4Uniform(new Vector4f(c.sourceBoost * on, 0.0f, 0.0f, 0.0f))));
+        }
+        if (groups.containsKey("CompositeConfig")) {
+            float s = c.spread;
+            out.put("CompositeConfig", List.of(
+                    new UniformValue.Vec4Uniform(new Vector4f(1.2f, 1.0f * s, 0.7f * s, 0.5f * s)),
+                    new UniformValue.Vec4Uniform(new Vector4f(c.intensity * on, 1.0f, 1.0f, 1.0f))));
+        }
+        return out;
+    }
+}
