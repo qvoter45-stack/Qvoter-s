@@ -59,22 +59,30 @@ void main() {
     #else
     fragColor = calculateFinalColor(color);
     #ifndef OIT_ACCUMULATE
-    // glowing = lit by a light source of level 14-15 (emissive models, lanterns, lava, lamps)
-    // and the texture itself is bright (so dull stone next to lava is not marked)
-    float cbLit = step(13.5, blockLightLevel);
-    float cbBright = max(smoothstep(0.62, 0.80, max(texel.r, max(texel.g, texel.b))), step(14.5, blockLightLevel)); // level-15 emitters: every pixel glows
-    float cbMark = cbLit * cbBright * step(0.99, texel.a) * (1.0 - glowbloomBlended);
-    // Bright cyan pixels (the glowing dots of sculk) glow even in total darkness.
-    float cbCyan = step(0.55, texel.g) * step(0.55, texel.b) * (1.0 - smoothstep(0.30, 0.45, texel.r));
-    float cbPeak = max(texel.r, max(texel.g, texel.b));
-    float cbViolet = step(0.78, cbPeak) * step(texel.g + 0.12, texel.r) * step(texel.r - 0.05, texel.b) * step(0.25, texel.b - texel.g); // amethyst
-    cbMark = max(cbMark, max(cbCyan, cbViolet) * step(0.99, texel.a) * (1.0 - glowbloomBlended));
-    float gbOn = step(0.5, cbMark);
-    fragColor.a = mix(fragColor.a, GLOWBLOOM_MARK, gbOn);
-    // Light-emitting surfaces (level 15: lava, glowstone, froglights, lamps, emissive overlays):
-    // the WHOLE face is drawn flat - no side shading, no ambient occlusion, no fog.
-    float gbEmitter = step(14.5, blockLightLevel) * step(0.99, texel.a) * (1.0 - glowbloomBlended);
-    fragColor.rgb = mix(fragColor.rgb, texel.rgb, max(gbOn, gbEmitter));
+    {
+        #ifdef ALPHA_CUTOUT
+        const float gbBlended = ALPHA_CUTOUT < 0.3 ? 1.0 : 0.0;
+        const float gbCutout = ALPHA_CUTOUT >= 0.3 ? 1.0 : 0.0;
+        #else
+        const float gbBlended = 0.0;
+        const float gbCutout = 0.0;
+        #endif
+        float gbPeak = max(texel.r, max(texel.g, texel.b));
+        float gbEmit = smoothstep(14.0, 14.9, blockLightLevel);
+        float gbLit = smoothstep(12.5, 13.5, blockLightLevel);
+        float gbBright = max(smoothstep(0.55, 0.80, gbPeak), gbEmit);
+        // sculk dots: bright cyan, glow even in darkness
+        float gbCyan = smoothstep(0.45, 0.60, min(texel.g, texel.b)) * (1.0 - smoothstep(0.30, 0.45, texel.r));
+        // amethyst CRYSTALS only (cutout pass); the amethyst block is opaque and stays plain
+        float gbViolet = gbCutout * smoothstep(0.72, 0.85, gbPeak) * smoothstep(0.08, 0.14, texel.r - texel.g)
+                       * smoothstep(-0.12, -0.03, texel.b - texel.r) * smoothstep(0.20, 0.30, texel.b - texel.g);
+        float gbSolid = step(0.99, texel.a) * (1.0 - gbBlended);
+        float gbStrength = max(gbLit * gbBright, max(gbCyan, gbViolet)) * gbSolid;
+        // graded mark: alpha = 0.3 + 0.4 * strength (smooth, so it does not flicker when mipmaps change the colours)
+        fragColor.a = mix(fragColor.a, 0.3 + 0.4 * gbStrength, step(0.08, gbStrength));
+        // glowing pixels and level-15 emitters: flat colour, no side shading, no fog
+        fragColor.rgb = mix(fragColor.rgb, texel.rgb, max(smoothstep(0.1, 0.5, gbStrength), gbEmit * gbSolid));
+    }
     #endif
     #endif
 }

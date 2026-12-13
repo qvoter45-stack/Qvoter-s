@@ -24,9 +24,10 @@ void main() {
     vec4 s = texture(InSampler, texCoord);
     vec3 c = s.rgb;
 
-    // 1) Emissive mask: terrain.fsh writes alpha = 0.5 on glowing pixels.
-    float mark = 1.0 - smoothstep(0.03, 0.09, abs(s.a - 0.5));
-    vec3 maskGlow = c * mark * Mask.x;
+    // 1) Emissive mask: the terrain shader writes alpha = 0.3 + 0.4 * strength on glowing pixels.
+    float inRange = smoothstep(0.28, 0.31, s.a) * (1.0 - smoothstep(0.69, 0.72, s.a));
+    float strength = clamp((s.a - 0.3) / 0.4, 0.0, 1.0) * inRange;
+    vec3 maskGlow = c * strength * Mask.x;
 
     // 2) Fallback: brightness threshold (reverse-Z: sky has depth ~ 0.0).
     float depth = texture(DepthSampler, texCoord).r;

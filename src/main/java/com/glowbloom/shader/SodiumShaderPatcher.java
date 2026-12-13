@@ -66,18 +66,25 @@ public final class SodiumShaderPatcher {
     {
         #ifdef ALPHA_CUTOUT
         const float gbBlended = ALPHA_CUTOUT < 0.3 ? 1.0 : 0.0;
+        const float gbCutout = ALPHA_CUTOUT >= 0.3 ? 1.0 : 0.0;
         #else
         const float gbBlended = 0.0;
+        const float gbCutout = 0.0;
         #endif
         float gbPeak = max(gbTexel.r, max(gbTexel.g, gbTexel.b));
-        float gbLit = step(13.5, v_GbLight);
-        float gbEmit = step(14.5, v_GbLight);
-        float gbBright = max(smoothstep(0.62, 0.80, gbPeak), gbEmit);
-        float gbCyan = step(0.55, gbTexel.g) * step(0.55, gbTexel.b) * (1.0 - smoothstep(0.30, 0.45, gbTexel.r));
-        float gbViolet = step(0.78, gbPeak) * step(gbTexel.g + 0.12, gbTexel.r) * step(gbTexel.r - 0.05, gbTexel.b) * step(0.25, gbTexel.b - gbTexel.g);
+        float gbEmit = smoothstep(14.0, 14.9, v_GbLight);
+        float gbLit = smoothstep(12.5, 13.5, v_GbLight);
+        float gbBright = max(smoothstep(0.55, 0.80, gbPeak), gbEmit);
+        // sculk dots: bright cyan, glow even in darkness
+        float gbCyan = smoothstep(0.45, 0.60, min(gbTexel.g, gbTexel.b)) * (1.0 - smoothstep(0.30, 0.45, gbTexel.r));
+        // amethyst CRYSTALS only (cutout pass); the amethyst block is opaque and stays plain
+        float gbViolet = gbCutout * smoothstep(0.72, 0.85, gbPeak) * smoothstep(0.08, 0.14, gbTexel.r - gbTexel.g)
+                       * smoothstep(-0.12, -0.03, gbTexel.b - gbTexel.r) * smoothstep(0.20, 0.30, gbTexel.b - gbTexel.g);
         float gbSolid = step(0.99, gbTexel.a) * (1.0 - gbBlended);
-        float gbOn = step(0.5, max(gbLit * gbBright, max(gbCyan, gbViolet)) * gbSolid);
-        fragColor.a = mix(fragColor.a, 0.5, gbOn);
-        fragColor.rgb = mix(fragColor.rgb, gbTexel.rgb, max(gbOn, gbEmit * gbSolid));
+        float gbStrength = max(gbLit * gbBright, max(gbCyan, gbViolet)) * gbSolid;
+        // graded mark: alpha = 0.3 + 0.4 * strength (smooth, so it does not flicker when mipmaps change the colours)
+        fragColor.a = mix(fragColor.a, 0.3 + 0.4 * gbStrength, step(0.08, gbStrength));
+        // glowing pixels and level-15 emitters: flat colour, no side shading, no fog
+        fragColor.rgb = mix(fragColor.rgb, gbTexel.rgb, max(smoothstep(0.1, 0.5, gbStrength), gbEmit * gbSolid));
     }""";
 }

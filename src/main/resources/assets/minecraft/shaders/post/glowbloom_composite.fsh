@@ -32,5 +32,7 @@ void main() {
                + texture(B1Sampler, texCoord).rgb * Weights.y
                + texture(B2Sampler, texCoord).rgb * Weights.z
                + texture(B3Sampler, texCoord).rgb * Weights.w;
-    fragColor = vec4(scene + bloom * Mix.x * Mix.yzw, 1.0);
+    vec3 glow = bloom * Mix.x * Mix.yzw;
+    glow = vec3(1.0) - exp(-glow); // soft clip: small values stay linear, big ones never exceed 1
+    fragColor = vec4(scene + glow, 1.0);
 }

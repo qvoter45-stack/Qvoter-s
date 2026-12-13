@@ -23,15 +23,15 @@ public final class GlowBloomConfig {
     /** Master switch. */
     public boolean enabled = true;
     /** Overall bloom strength. */
-    public float intensity = 0.8f;
+    public float intensity = 0.7f;
     /** How far the glow spreads (scales the wide blur levels). */
     public float spread = 1.0f;
     /** Brightness of glowing sources (ores, lava, glowstone...) that is fed into the blur. */
-    public float sourceBoost = 1.3f;
+    public float sourceBoost = 1.0f;
     /** Blocks that emit at least this much light (1-15) are drawn flat and fully bright, without side shading. */
     public int minEmission = 3;
     /** Glow for ordinary bright things that are not marked as emissive (0 = off). */
-    public float fallback = 0.2f;
+    public float fallback = 0.1f;
 
     public static GlowBloomConfig get() {
         GlowBloomConfig c = instance;
@@ -89,7 +89,7 @@ public final class GlowBloomConfig {
         if (groups.containsKey("CompositeConfig")) {
             float s = c.spread;
             out.put("CompositeConfig", List.of(
-                    new UniformValue.Vec4Uniform(new Vector4f(1.2f, 1.0f * s, 0.7f * s, 0.5f * s)),
+                    new UniformValue.Vec4Uniform(new Vector4f(1.0f, 0.8f * s, 0.5f * s, 0.3f * s)),
                     new UniformValue.Vec4Uniform(new Vector4f(c.intensity * on, 1.0f, 1.0f, 1.0f))));
         }
         return out;
