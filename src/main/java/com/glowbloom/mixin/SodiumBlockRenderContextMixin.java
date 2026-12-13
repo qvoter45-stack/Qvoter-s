@@ -1,5 +1,6 @@
 package com.glowbloom.mixin;
 
+import com.glowbloom.config.GlowBloomConfig;
 import net.caffeinemc.mods.sodium.client.model.light.LightMode;
 import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Arrays;
 
 /**
- * Light-emitting blocks (light level 14+) and quads with light_emission 15 are drawn completely flat:
+ * Light-emitting blocks (light level 3+ by default, configurable) and quads with light_emission 15 are drawn completely flat:
  * full-bright lightmap, no ambient occlusion and no side shading.
  * Written against Sodium 0.9.3 for Minecraft 26.3; if the target is missing the mixin is simply skipped.
  */
@@ -34,7 +35,7 @@ public abstract class SodiumBlockRenderContextMixin {
     @Inject(method = "shadeQuad", at = @At("RETURN"), require = 0)
     private void glowbloom$flatEmitters(MutableQuadViewImpl quad, LightMode lightMode, boolean emissive,
                                         SodiumShadeMode shadeMode, CallbackInfo ci) {
-        boolean emitter = emissive || (this.state != null && this.state.getLightEmission() >= 14);
+        boolean emitter = emissive || (this.state != null && this.state.getLightEmission() >= GlowBloomConfig.get().minEmission);
         if (!emitter) {
             return;
         }

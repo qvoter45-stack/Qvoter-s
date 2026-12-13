@@ -18,24 +18,32 @@ import java.util.Map;
 /** User settings, stored in config/glowbloom.json. Values are injected into the post-effect uniforms. */
 public final class GlowBloomConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static GlowBloomConfig instance;
+    private static volatile GlowBloomConfig instance;
 
     /** Master switch. */
     public boolean enabled = true;
     /** Overall bloom strength. */
-    public float intensity = 1.0f;
+    public float intensity = 0.8f;
     /** How far the glow spreads (scales the wide blur levels). */
     public float spread = 1.0f;
     /** Brightness of glowing sources (ores, lava, glowstone...) that is fed into the blur. */
-    public float sourceBoost = 1.5f;
+    public float sourceBoost = 1.3f;
+    /** Blocks that emit at least this much light (1-15) are drawn flat and fully bright, without side shading. */
+    public int minEmission = 3;
     /** Glow for ordinary bright things that are not marked as emissive (0 = off). */
     public float fallback = 0.2f;
 
-    public static synchronized GlowBloomConfig get() {
-        if (instance == null) {
-            instance = load();
+    public static GlowBloomConfig get() {
+        GlowBloomConfig c = instance;
+        if (c == null) {
+            synchronized (GlowBloomConfig.class) {
+                if (instance == null) {
+                    instance = load();
+                }
+                c = instance;
+            }
         }
-        return instance;
+        return c;
     }
 
     private static Path path() {

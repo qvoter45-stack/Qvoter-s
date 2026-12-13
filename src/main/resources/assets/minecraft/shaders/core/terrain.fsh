@@ -66,7 +66,9 @@ void main() {
     float cbMark = cbLit * cbBright * step(0.99, texel.a) * (1.0 - glowbloomBlended);
     // Bright cyan pixels (the glowing dots of sculk) glow even in total darkness.
     float cbCyan = step(0.55, texel.g) * step(0.55, texel.b) * (1.0 - smoothstep(0.30, 0.45, texel.r));
-    cbMark = max(cbMark, cbCyan * step(0.99, texel.a) * (1.0 - glowbloomBlended));
+    float cbPeak = max(texel.r, max(texel.g, texel.b));
+    float cbViolet = step(0.78, cbPeak) * step(texel.g + 0.12, texel.r) * step(texel.r - 0.05, texel.b) * step(0.25, texel.b - texel.g); // amethyst
+    cbMark = max(cbMark, max(cbCyan, cbViolet) * step(0.99, texel.a) * (1.0 - glowbloomBlended));
     float gbOn = step(0.5, cbMark);
     fragColor.a = mix(fragColor.a, GLOWBLOOM_MARK, gbOn);
     // Light-emitting surfaces (level 15: lava, glowstone, froglights, lamps, emissive overlays):

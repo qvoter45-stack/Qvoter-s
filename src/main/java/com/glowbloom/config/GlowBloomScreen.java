@@ -5,6 +5,7 @@ import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
+import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,6 +38,14 @@ public final class GlowBloomScreen {
                 "Наскільки яскраво світні пікселі потрапляють у bloom.",
                 def.sourceBoost, () -> cfg.sourceBoost, v -> cfg.sourceBoost = v, 0.3f, 3.0f, 0.05f);
 
+        Option<Integer> minEmission = Option.<Integer>createBuilder()
+                .name(Component.literal("Мін. світіння блока для плоского вигляду"))
+                .description(OptionDescription.of(Component.literal(
+                        "Блоки, що світять на цей рівень або яскравіше, малюються яскраво й без бокового затінення. 3 охоплює магму, 15 - лише найяскравіші.")))
+                .binding(def.minEmission, () -> cfg.minEmission, v -> cfg.minEmission = v)
+                .controller(o -> IntegerSliderControllerBuilder.create(o).range(1, 15).step(1))
+                .build();
+
         Option<Float> fallback = slider("Світіння яскравих предметів",
                 "Запасний режим для яскравих речей, які не позначені як світні. 0 - вимкнено.",
                 def.fallback, () -> cfg.fallback, v -> cfg.fallback = v, 0.0f, 1.0f, 0.05f);
@@ -49,6 +58,7 @@ public final class GlowBloomScreen {
                         .option(intensity)
                         .option(spread)
                         .option(boost)
+                        .option(minEmission)
                         .option(fallback)
                         .build())
                 .save(() -> {
