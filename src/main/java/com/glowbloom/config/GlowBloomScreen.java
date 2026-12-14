@@ -46,6 +46,17 @@ public final class GlowBloomScreen {
                 .controller(o -> IntegerSliderControllerBuilder.create(o).range(1, 15).step(1))
                 .build();
 
+        Option<Boolean> foam = Option.<Boolean>createBuilder()
+                .name(Component.literal("Піна на воді"))
+                .description(OptionDescription.of(Component.literal("Біла піна біля берега. Після зміни чанки перебудовуються.")))
+                .binding(def.foam, () -> cfg.foam, v -> cfg.foam = v)
+                .controller(TickBoxControllerBuilder::create)
+                .build();
+
+        Option<Float> foamWidth = slider("Ширина піни",
+                "Наскільки широка смуга піни біля берега.",
+                def.foamWidth, () -> cfg.foamWidth, v -> cfg.foamWidth = v, 0.3f, 1.0f, 0.05f);
+
         Option<Float> fallback = slider("Світіння яскравих предметів",
                 "Запасний режим для яскравих речей, які не позначені як світні. 0 - вимкнено.",
                 def.fallback, () -> cfg.fallback, v -> cfg.fallback = v, 0.0f, 1.0f, 0.05f);
@@ -60,6 +71,8 @@ public final class GlowBloomScreen {
                         .option(boost)
                         .option(minEmission)
                         .option(fallback)
+                        .option(foam)
+                        .option(foamWidth)
                         .build())
                 .save(() -> {
                     cfg.save();

@@ -30,6 +30,10 @@ public final class GlowBloomConfig {
     public float sourceBoost = 1.0f;
     /** Blocks that emit at least this much light (1-15) are drawn flat and fully bright, without side shading. */
     public int minEmission = 3;
+    /** Foam along the shore of still water. */
+    public boolean foam = true;
+    /** How strong/wide the foam band is (0.3 - 1.0). */
+    public float foamWidth = 0.7f;
     /** Glow for ordinary bright things that are not marked as emissive (0 = off). */
     public float fallback = 0.0f;
 

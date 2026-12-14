@@ -58,10 +58,22 @@ public final class SodiumShaderPatcher {
         float gbViolet = gbCutout * smoothstep(0.72, 0.85, gbPeak) * smoothstep(0.08, 0.14, gbTexel.r - gbTexel.g)
                        * smoothstep(-0.12, -0.03, gbTexel.b - gbTexel.r) * smoothstep(0.20, 0.30, gbTexel.b - gbTexel.g);
         float gbSolid = step(0.99, gbTexel.a) * (1.0 - gbBlended);
-        float gbStrength = max(gbEmit, max(gbCyan, gbViolet)) * gbSolid;
+        float gbStrength = max(gbEmit * smoothstep(0.35, 0.60, gbPeak), max(gbCyan, gbViolet)) * gbSolid;
         // graded mark: alpha = 0.3 + 0.4 * strength (smooth, so it does not flicker when mipmaps change the colours)
         fragColor.a = mix(fragColor.a, 0.3 + 0.4 * gbStrength, step(0.08, gbStrength));
         // glowing pixels and level-15 emitters: flat colour, no side shading, no fog
-        fragColor.rgb = mix(fragColor.rgb, gbTexel.rgb, max(smoothstep(0.1, 0.5, gbStrength), gbEmit * gbSolid));
+        fragColor.rgb = mix(fragColor.rgb, gbTexel.rgb, smoothstep(0.1, 0.5, gbStrength));
+        // water foam (translucent pass only): the fluid mixin stored the shore value in the vertex alpha
+        float gbShore = gbBlended * clamp((1.0 - v_Color.a) / 0.094, 0.0, 1.0);
+        if (gbShore > 0.0) {
+            vec2 gbTex = floor(v_TexCoord / u_TexelSize);
+            float gbFine = fract(sin(dot(gbTex, vec2(12.9898, 78.233))) * 43758.5453);
+            float gbCoarse = fract(sin(dot(floor(gbTex * 0.5), vec2(39.346, 11.135))) * 24634.6345);
+            float gbNoise = 0.6 * gbCoarse + 0.4 * gbFine;
+            float gbFoam = smoothstep(0.45, 0.60, gbShore + (gbNoise - 0.5) * 0.5);
+            float gbLight = clamp(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.15, 1.0);
+            fragColor.a = mix(fragColor.a / max(v_Color.a, 0.5), 0.92, gbFoam);
+            fragColor.rgb = mix(fragColor.rgb, vec3(0.93, 0.97, 1.0) * gbLight, gbFoam);
+        }
     }""";
 }

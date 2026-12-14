@@ -33,16 +33,22 @@ public abstract class SodiumBlockRenderContextMixin {
     protected QuadLightData quadLightData;
 
     @Inject(method = "shadeQuad", at = @At("RETURN"), require = 0)
-    private void glowbloom$flatEmitters(MutableQuadViewImpl quad, LightMode lightMode, boolean emissive,
-                                        SodiumShadeMode shadeMode, CallbackInfo ci) {
-        boolean emitter = emissive || (this.state != null && this.state.getLightEmission() >= GlowBloomConfig.get().minEmission);
-        if (!emitter) {
+    private void glowbloom$tagEmitters(MutableQuadViewImpl quad, LightMode lightMode, boolean emissive,
+                                       SodiumShadeMode shadeMode, CallbackInfo ci) {
+        boolean stateEmitter = this.state != null && this.state.getLightEmission() >= GlowBloomConfig.get().minEmission;
+        if (!emissive && !stateEmitter) {
             return;
         }
-        Arrays.fill(this.quadLightData.br, 1.0f);
+        if (emissive) {
+            // light_emission model overlays (ores): flat and fully bright
+            Arrays.fill(this.quadLightData.br, 1.0f);
+        }
         for (int i = 0; i < 4; i++) {
-            quad.setLight(i, LightCoordsUtil.FULL_BRIGHT);
-            // tag: vertex alpha 254/255, the terrain shader reads it as "this quad is a light source"
+            if (emissive) {
+                quad.setLight(i, LightCoordsUtil.FULL_BRIGHT);
+            }
+            // tag: vertex alpha 254/255, the terrain shader reads it as "light source"; the shader then
+            // makes only the bright pixels (embers, lamp glass, ore specks) glow and flat
             quad.setColor(i, (quad.baseColor(i) & 0x00FFFFFF) | 0xFE000000);
         }
     }
