@@ -11,21 +11,13 @@ import org.slf4j.LoggerFactory;
 public final class SodiumShaderPatcher {
     private static final Logger LOGGER = LoggerFactory.getLogger("glowbloom");
     private static final String TARGET = "sodium:blocks/block_layer_opaque";
-    private static boolean loggedVertex, loggedFragment;
+    private static boolean loggedFragment;
 
     private SodiumShaderPatcher() {}
 
     public static String patch(String id, String type, String src) {
         if (!TARGET.equals(id)) {
             return src;
-        }
-        if (type.contains("VERTEX")) {
-            String out = patchVertex(src);
-            if (!loggedVertex) {
-                loggedVertex = true;
-                LOGGER.info("[glowbloom] Sodium vertex shader patch: {}", out != src ? "applied" : "ANCHORS NOT FOUND (skipped)");
-            }
-            return out;
         }
         if (type.contains("FRAGMENT")) {
             String out = patchFragment(src);
@@ -38,25 +30,12 @@ public final class SodiumShaderPatcher {
         return src;
     }
 
-    private static String patchVertex(String s) {
-        String a1 = "layout(location = 1) out vec2 v_TexCoord;";
-        String a2 = "v_TexCoord = (_vert_tex_diffuse_coord_bias * u_TexCoordShrink) + _vert_tex_diffuse_coord;";
-        if (!s.contains(a1) || !s.contains(a2) || s.contains("v_GbLight")) {
-            return s;
-        }
-        s = s.replace(a1, a1 + "\nlayout(location = 4) out float v_GbLight;");
-        s = s.replace(a2, "v_GbLight = _vert_tex_light_coord.x * 16.0;\n    " + a2);
-        return s;
-    }
-
     private static String patchFragment(String s) {
-        String a1 = "layout(location = 1) in vec2 v_TexCoord;";
         String a2 = "color *= v_Color;";
         String a3 = "fragColor = calculateFinalColor(color);";
-        if (!s.contains(a1) || !s.contains(a2) || !s.contains(a3) || s.contains("v_GbLight")) {
+        if (!s.contains(a2) || !s.contains(a3) || s.contains("gbTexel")) {
             return s;
         }
-        s = s.replace(a1, a1 + "\nlayout(location = 4) in float v_GbLight;");
         s = s.replace(a2, "vec4 gbTexel = color;\n    " + a2);
         s = s.replace(a3, a3 + "\n" + GLSL);
         return s;
@@ -72,7 +51,7 @@ public final class SodiumShaderPatcher {
         const float gbCutout = 0.0;
         #endif
         float gbPeak = max(gbTexel.r, max(gbTexel.g, gbTexel.b));
-        float gbEmit = smoothstep(14.6, 14.95, v_GbLight);
+        float gbEmit = step(0.99, v_Color.a) * (1.0 - step(0.999, v_Color.a)); // quads tagged by the mixin
         // sculk dots: bright cyan, glow even in darkness
         float gbCyan = smoothstep(0.45, 0.60, min(gbTexel.g, gbTexel.b)) * (1.0 - smoothstep(0.30, 0.45, gbTexel.r));
         // amethyst CRYSTALS only (cutout pass); the amethyst block is opaque and stays plain

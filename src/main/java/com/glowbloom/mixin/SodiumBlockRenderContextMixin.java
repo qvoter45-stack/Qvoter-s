@@ -42,6 +42,8 @@ public abstract class SodiumBlockRenderContextMixin {
         Arrays.fill(this.quadLightData.br, 1.0f);
         for (int i = 0; i < 4; i++) {
             quad.setLight(i, LightCoordsUtil.FULL_BRIGHT);
+            // tag: vertex alpha 254/255, the terrain shader reads it as "this quad is a light source"
+            quad.setColor(i, (quad.baseColor(i) & 0x00FFFFFF) | 0xFE000000);
         }
     }
 }

@@ -68,7 +68,7 @@ void main() {
         const float gbCutout = 0.0;
         #endif
         float gbPeak = max(texel.r, max(texel.g, texel.b));
-        float gbEmit = smoothstep(14.6, 14.95, blockLightLevel);
+        float gbEmit = 0.0; // emitter tag exists only with the Sodium mixin
         // sculk dots: bright cyan, glow even in darkness
         float gbCyan = smoothstep(0.45, 0.60, min(texel.g, texel.b)) * (1.0 - smoothstep(0.30, 0.45, texel.r));
         // amethyst CRYSTALS only (cutout pass); the amethyst block is opaque and stays plain

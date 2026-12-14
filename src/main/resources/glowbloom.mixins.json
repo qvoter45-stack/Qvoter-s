@@ -6,7 +6,8 @@
   "client": [
     "PostPassMixin",
     "ShaderConfigsMixin",
-    "SodiumBlockRenderContextMixin"
+    "SodiumBlockRenderContextMixin",
+    "SodiumFluidRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 0
