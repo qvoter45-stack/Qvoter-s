@@ -23,15 +23,15 @@ public final class GlowBloomConfig {
     /** Master switch. */
     public boolean enabled = true;
     /** Overall bloom strength. */
-    public float intensity = 0.7f;
+    public float intensity = 0.45f;
     /** How far the glow spreads (scales the wide blur levels). */
-    public float spread = 1.0f;
+    public float spread = 0.8f;
     /** Brightness of glowing sources (ores, lava, glowstone...) that is fed into the blur. */
     public float sourceBoost = 1.0f;
     /** Blocks that emit at least this much light (1-15) are drawn flat and fully bright, without side shading. */
     public int minEmission = 3;
     /** Glow for ordinary bright things that are not marked as emissive (0 = off). */
-    public float fallback = 0.1f;
+    public float fallback = 0.0f;
 
     public static GlowBloomConfig get() {
         GlowBloomConfig c = instance;
