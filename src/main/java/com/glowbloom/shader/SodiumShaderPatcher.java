@@ -11,13 +11,21 @@ import org.slf4j.LoggerFactory;
 public final class SodiumShaderPatcher {
     private static final Logger LOGGER = LoggerFactory.getLogger("glowbloom");
     private static final String TARGET = "sodium:blocks/block_layer_opaque";
-    private static boolean loggedFragment;
+    private static boolean loggedVertex, loggedFragment;
 
     private SodiumShaderPatcher() {}
 
     public static String patch(String id, String type, String src) {
         if (!TARGET.equals(id)) {
             return src;
+        }
+        if (type.contains("VERTEX")) {
+            String out = patchVertex(src);
+            if (!loggedVertex) {
+                loggedVertex = true;
+                LOGGER.info("[glowbloom] Sodium vertex shader patch: {}", out != src ? "applied" : "ANCHORS NOT FOUND (skipped)");
+            }
+            return out;
         }
         if (type.contains("FRAGMENT")) {
             String out = patchFragment(src);
@@ -30,16 +38,65 @@ public final class SodiumShaderPatcher {
         return src;
     }
 
-    private static String patchFragment(String s) {
-        String a2 = "color *= v_Color;";
-        String a3 = "fragColor = calculateFinalColor(color);";
-        if (!s.contains(a2) || !s.contains(a3) || s.contains("gbTexel")) {
+    private static String patchVertex(String s) {
+        String a1 = "layout(location = 1) out vec2 v_TexCoord;";
+        String a2 = "v_TexCoord = (_vert_tex_diffuse_coord_bias * u_TexCoordShrink) + _vert_tex_diffuse_coord;";
+        if (!s.contains(a1) || !s.contains(a2) || s.contains("v_GbPos")) {
             return s;
         }
-        s = s.replace(a2, "vec4 gbTexel = color;\n    " + a2);
+        s = s.replace(a1, a1 + "\nlayout(location = 4) out vec3 v_GbPos;\nlayout(location = 5) out float v_GbTime;");
+        s = s.replace(a2, "v_GbPos = _vert_position;\n    v_GbTime = float(u_CurrentTime);\n    " + a2);
+        return s;
+    }
+
+    private static String patchFragment(String s) {
+        String a1 = "layout(location = 1) in vec2 v_TexCoord;";
+        String a2 = "color *= v_Color;";
+        String a3 = "fragColor = calculateFinalColor(color);";
+        if (!s.contains(a1) || !s.contains(a2) || !s.contains(a3) || s.contains("gbTexel")) {
+            return s;
+        }
+        s = s.replace(a1, a1 + "\nlayout(location = 4) in vec3 v_GbPos;\nlayout(location = 5) in float v_GbTime;");
+        s = s.replace(a2, "vec4 gbTexel = color;\n    " + a2 + "\n" + FOAM);
         s = s.replace(a3, a3 + "\n" + GLSL);
         return s;
     }
+
+    private static final String FOAM = """
+    {
+        #ifdef ALPHA_CUTOUT
+        const float gbTrans = ALPHA_CUTOUT < 0.3 ? 1.0 : 0.0;
+        #else
+        const float gbTrans = 0.0;
+        #endif
+        // the fluid mixin stores a 4-bit "shore on this side" code in the vertex alpha: N=1 S=2 W=4 E=8
+        float gbCodeF = floor((1.0 - v_Color.a) * 255.0 + 0.5);
+        if (gbTrans > 0.5 && gbCodeF >= 1.0 && gbCodeF <= 15.0) {
+            int gbCode = int(gbCodeF);
+            vec2 gbBlk = floor(v_GbPos.xz - 0.001);
+            vec2 gbLoc = clamp(v_GbPos.xz - gbBlk, 0.0, 1.0);
+            float gbT = v_GbTime * 0.001;
+            float gbD = 99.0;
+            float gbAlong = 0.0;
+            float gbSide = 0.0;
+            if ((gbCode & 1) != 0) { float d = gbLoc.y * 16.0;         if (d < gbD) { gbD = d; gbAlong = gbBlk.x * 16.0 + floor(gbLoc.x * 16.0); gbSide = 1.0; } }
+            if ((gbCode & 2) != 0) { float d = (1.0 - gbLoc.y) * 16.0; if (d < gbD) { gbD = d; gbAlong = gbBlk.x * 16.0 + floor(gbLoc.x * 16.0); gbSide = 2.0; } }
+            if ((gbCode & 4) != 0) { float d = gbLoc.x * 16.0;         if (d < gbD) { gbD = d; gbAlong = gbBlk.y * 16.0 + floor(gbLoc.y * 16.0); gbSide = 3.0; } }
+            if ((gbCode & 8) != 0) { float d = (1.0 - gbLoc.x) * 16.0; if (d < gbD) { gbD = d; gbAlong = gbBlk.y * 16.0 + floor(gbLoc.y * 16.0); gbSide = 4.0; } }
+            // the pattern drifts along the shore with time, and every spot slowly breathes in and out
+            float gbN = fract(sin(dot(vec2(gbAlong + floor(gbT * 1.5), gbSide * 17.0), vec2(12.9898, 78.233))) * 43758.5453);
+            float gbW = clamp(2.0 + floor(gbN * 2.99 + 0.6 * sin(gbT * 1.6 + gbN * 6.2832)), 2.0, 4.0);
+            float gbDq = floor(gbD);
+            color.a /= max(v_Color.a, 0.5); // give back the alpha that carried the code
+            if (gbDq < gbW) {
+                float gbBlueW = gbW > 3.5 ? 2.0 : 1.0;
+                vec3 gbFoamCol = gbDq >= gbW - gbBlueW ? vec3(0.68, 0.83, 0.97) : vec3(0.95, 0.98, 1.0);
+                float gbLightN = clamp(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.15, 1.0);
+                color.rgb = gbFoamCol * gbLightN;
+                color.a = 0.92;
+            }
+        }
+    }""";
 
     private static final String GLSL = """
     {
@@ -63,17 +120,5 @@ public final class SodiumShaderPatcher {
         fragColor.a = mix(fragColor.a, 0.3 + 0.4 * gbStrength, step(0.08, gbStrength));
         // glowing pixels and level-15 emitters: flat colour, no side shading, no fog
         fragColor.rgb = mix(fragColor.rgb, gbTexel.rgb, smoothstep(0.1, 0.5, gbStrength));
-        // water foam (translucent pass only): the fluid mixin stored the shore value in the vertex alpha
-        float gbShore = gbBlended * clamp((1.0 - v_Color.a) / 0.094, 0.0, 1.0);
-        if (gbShore > 0.0) {
-            vec2 gbTex = floor(v_TexCoord / u_TexelSize);
-            float gbFine = fract(sin(dot(gbTex, vec2(12.9898, 78.233))) * 43758.5453);
-            float gbCoarse = fract(sin(dot(floor(gbTex * 0.5), vec2(39.346, 11.135))) * 24634.6345);
-            float gbNoise = 0.6 * gbCoarse + 0.4 * gbFine;
-            float gbFoam = smoothstep(0.45, 0.60, gbShore + (gbNoise - 0.5) * 0.5);
-            float gbLight = clamp(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.15, 1.0);
-            fragColor.a = mix(fragColor.a / max(v_Color.a, 0.5), 0.92, gbFoam);
-            fragColor.rgb = mix(fragColor.rgb, vec3(0.93, 0.97, 1.0) * gbLight, gbFoam);
-        }
     }""";
 }

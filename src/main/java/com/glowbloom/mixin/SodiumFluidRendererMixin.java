@@ -48,19 +48,16 @@ public abstract class SodiumFluidRendererMixin {
             if (!cfg.enabled || !cfg.foam) {
                 return;
             }
-            // Foam: every corner of the top face that touches something other than water gets a "shore" value.
-            // It is stored in the vertex alpha (255 = none, down to ~231 = full) and interpolated over the quad;
-            // the terrain shader turns it into a ragged white band.
-            int drop = Math.round(cfg.foamWidth * 24.0f);
-            for (int i = 0; i < 4; i++) {
-                int dx = quad.sodium$getX(i) > 0.5f ? 1 : -1;
-                int dz = quad.sodium$getZ(i) > 0.5f ? 1 : -1;
-                boolean shore = glowbloom$notWater(level, pos.offset(dx, 0, 0))
-                        || glowbloom$notWater(level, pos.offset(0, 0, dz))
-                        || glowbloom$notWater(level, pos.offset(dx, 0, dz));
-                if (shore) {
-                    int alpha = 255 - drop;
-                    this.quadColors[i] = (this.quadColors[i] & 0x00FFFFFF) | (alpha << 24);
+            // Foam: a 4-bit code says on which sides (N=1, S=2, W=4, E=8) the neighbour is not water.
+            // It is stored in the vertex alpha (255 - code); the terrain shader draws the foam band from it.
+            int code = 0;
+            if (glowbloom$notWater(level, pos.offset(0, 0, -1))) code |= 1;
+            if (glowbloom$notWater(level, pos.offset(0, 0, 1))) code |= 2;
+            if (glowbloom$notWater(level, pos.offset(-1, 0, 0))) code |= 4;
+            if (glowbloom$notWater(level, pos.offset(1, 0, 0))) code |= 8;
+            if (code != 0) {
+                for (int i = 0; i < 4; i++) {
+                    this.quadColors[i] = (this.quadColors[i] & 0x00FFFFFF) | ((255 - code) << 24);
                 }
             }
         }
