@@ -115,10 +115,24 @@ public final class SodiumShaderPatcher {
         float gbViolet = gbCutout * smoothstep(0.72, 0.85, gbPeak) * smoothstep(0.08, 0.14, gbTexel.r - gbTexel.g)
                        * smoothstep(-0.12, -0.03, gbTexel.b - gbTexel.r) * smoothstep(0.20, 0.30, gbTexel.b - gbTexel.g);
         float gbSolid = step(0.99, gbTexel.a) * (1.0 - gbBlended);
+        // fire next to wood/leaves/wool: the mixin tagged the face (alpha 250/255, soul fire 248/255)
+        float gbBurnO = step(0.975, v_Color.a) * (1.0 - step(0.985, v_Color.a));
+        float gbBurnS = step(0.965, v_Color.a) * (1.0 - step(0.975, v_Color.a));
+        float gbBurn = max(gbBurnO, gbBurnS) * gbSolid;
+        vec3 gbQ = floor(v_GbPos * 16.0 + 0.002);
+        float gbHs = fract(sin(dot(vec2(gbQ.y * 7.0 + 3.0, floor((gbQ.x + gbQ.z) * 0.5)), vec2(12.9898, 78.233))) * 43758.5453);
+        float gbH2 = fract(gbHs * 17.31);
+        float gbEmber = step(0.76, gbHs) * gbBurn;
+        float gbChar = step(0.90, fract(gbHs * 3.7 + 0.31)) * (1.0 - step(0.76, gbHs)) * gbBurn;
+        float gbFlick = 0.8 + 0.2 * sin(v_GbTime * 0.005 + gbHs * 40.0);
+        vec3 gbHot = (gbBurnS > 0.5 ? mix(vec3(0.10, 0.60, 0.90), vec3(0.60, 0.95, 1.0), gbH2)
+                                    : mix(vec3(1.0, 0.35, 0.04), vec3(1.0, 0.82, 0.25), gbH2)) * gbFlick;
         float gbStrength = max(gbEmit * smoothstep(0.35, 0.60, gbPeak), max(gbCyan, gbViolet)) * gbSolid;
+        gbStrength = max(gbStrength, gbEmber);
         // graded mark: alpha = 0.3 + 0.4 * strength (smooth, so it does not flicker when mipmaps change the colours)
         fragColor.a = mix(fragColor.a, 0.3 + 0.4 * gbStrength, step(0.08, gbStrength));
         // glowing pixels and level-15 emitters: flat colour, no side shading, no fog
         fragColor.rgb = mix(fragColor.rgb, gbTexel.rgb, smoothstep(0.1, 0.5, gbStrength));
+        fragColor.rgb = mix(fragColor.rgb * (1.0 - 0.7 * gbChar), gbHot, gbEmber);
     }""";
 }

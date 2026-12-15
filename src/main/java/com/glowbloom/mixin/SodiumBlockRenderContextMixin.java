@@ -6,6 +6,11 @@ import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
 import net.caffeinemc.mods.sodium.client.render.model.SodiumShadeMode;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,6 +34,12 @@ public abstract class SodiumBlockRenderContextMixin {
     protected BlockState state;
 
     @Shadow
+    protected BlockAndTintGetter level;
+
+    @Shadow
+    protected BlockPos pos;
+
+    @Shadow
     @Final
     protected QuadLightData quadLightData;
 
@@ -37,6 +48,7 @@ public abstract class SodiumBlockRenderContextMixin {
                                        SodiumShadeMode shadeMode, CallbackInfo ci) {
         boolean stateEmitter = this.state != null && this.state.getLightEmission() >= GlowBloomConfig.get().minEmission;
         if (!emissive && !stateEmitter) {
+            glowbloom$tagBurning(quad);
             return;
         }
         if (emissive) {
@@ -50,6 +62,36 @@ public abstract class SodiumBlockRenderContextMixin {
             // tag: vertex alpha 254/255, the terrain shader reads it as "light source"; the shader then
             // makes only the bright pixels (embers, lamp glass, ore specks) glow and flat
             quad.setColor(i, (quad.baseColor(i) & 0x00FFFFFF) | 0xFE000000);
+        }
+    }
+
+    /**
+     * A face of wood / leaves / wool that touches fire is tagged (vertex alpha 250/255, soul fire 248/255);
+     * the terrain shader paints glowing embers and char on it.
+     */
+    @org.spongepowered.asm.mixin.Unique
+    private void glowbloom$tagBurning(MutableQuadViewImpl quad) {
+        if (!GlowBloomConfig.get().burn || this.state == null || this.level == null || this.pos == null) {
+            return;
+        }
+        BlockState st = this.state;
+        boolean burns = st.is(BlockTags.LOGS_THAT_BURN) || st.is(BlockTags.PLANKS) || st.is(BlockTags.LEAVES)
+                || st.is(BlockTags.WOOL) || st.is(BlockTags.WOODEN_STAIRS) || st.is(BlockTags.WOODEN_SLABS)
+                || st.is(BlockTags.WOODEN_FENCES);
+        if (!burns) {
+            return;
+        }
+        Direction face = quad.lightFace();
+        if (face == null) {
+            return;
+        }
+        BlockState nb = this.level.getBlockState(this.pos.relative(face));
+        if (!nb.is(BlockTags.FIRE)) {
+            return;
+        }
+        int alpha = nb.is(Blocks.SOUL_FIRE) ? 248 : 250;
+        for (int i = 0; i < 4; i++) {
+            quad.setColor(i, (quad.baseColor(i) & 0x00FFFFFF) | (alpha << 24));
         }
     }
 }

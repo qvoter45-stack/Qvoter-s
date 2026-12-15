@@ -12,6 +12,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +31,12 @@ public final class GlowBloomConfig {
     public float sourceBoost = 1.0f;
     /** Blocks that emit at least this much light (1-15) are drawn flat and fully bright, without side shading. */
     public int minEmission = 3;
+    /** Glowing embers and char on wood/leaves/wool faces that touch fire. */
+    public boolean burn = true;
+    /** Biome fog on/off (the per-biome values are in biomeFog). */
+    public boolean fogEnabled = true;
+    /** Fog settings per biome id, e.g. "minecraft:deep_dark". Missing ids use the built-in presets. */
+    public Map<String, BiomeFog> biomeFog = new LinkedHashMap<>();
     /** Foam along the shore of still water. */
     public boolean foam = true;
     /** Glow for ordinary bright things that are not marked as emissive (0 = off). */
@@ -65,6 +72,11 @@ public final class GlowBloomConfig {
             }
         }
         return new GlowBloomConfig();
+    }
+
+    public BiomeFog fogFor(String id) {
+        BiomeFog f = biomeFog == null ? null : biomeFog.get(id);
+        return f != null ? f : BiomeFog.defaults(id);
     }
 
     public synchronized void save() {
