@@ -1,6 +1,7 @@
 package com.glowbloom.mixin;
 
 import com.glowbloom.config.GlowBloomConfig;
+import com.glowbloom.util.BurnTags;
 import net.caffeinemc.mods.sodium.client.model.light.LightMode;
 import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
@@ -9,7 +10,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
@@ -30,6 +31,7 @@ import java.util.Arrays;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext", remap = false)
 public abstract class SodiumBlockRenderContextMixin {
+
     @Shadow
     protected BlockState state;
 
@@ -75,13 +77,13 @@ public abstract class SodiumBlockRenderContextMixin {
             return;
         }
         BlockState st = this.state;
-        boolean burns = st.is(BlockTags.LOGS_THAT_BURN) || st.is(BlockTags.PLANKS) || st.is(BlockTags.LEAVES)
+        boolean burns = st.is(BurnTags.LOGS_THAT_BURN) || st.is(BlockTags.PLANKS) || st.is(BlockTags.LEAVES)
                 || st.is(BlockTags.WOOL) || st.is(BlockTags.WOODEN_STAIRS) || st.is(BlockTags.WOODEN_SLABS)
                 || st.is(BlockTags.WOODEN_FENCES);
         if (!burns) {
             return;
         }
-        Direction face = quad.lightFace();
+        Direction face = quad.sodium$getLightFace();
         if (face == null) {
             return;
         }
