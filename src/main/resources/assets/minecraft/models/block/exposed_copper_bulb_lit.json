@@ -1,0 +1,1254 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#all",
+    "down": "#all",
+    "up": "#all",
+    "north": "#all",
+    "east": "#all",
+    "south": "#all",
+    "west": "#all",
+    "all": "minecraft:block/exposed_copper_bulb_lit",
+    "glow_exposed_copper_bulb_lit": "glowbloom:block/glow/exposed_copper_bulb_lit"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        -0.02,
+        12
+      ],
+      "to": [
+        12,
+        0,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            9,
+            1,
+            12,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        -0.02,
+        12
+      ],
+      "to": [
+        7,
+        0,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            4,
+            1,
+            7,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        -0.02,
+        9
+      ],
+      "to": [
+        7,
+        0,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            1,
+            4,
+            7,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        -0.02,
+        9
+      ],
+      "to": [
+        15,
+        0,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            9,
+            4,
+            15,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        -0.02,
+        4
+      ],
+      "to": [
+        7,
+        0,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            1,
+            9,
+            7,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        -0.02,
+        4
+      ],
+      "to": [
+        15,
+        0,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            9,
+            9,
+            15,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        -0.02,
+        1
+      ],
+      "to": [
+        12,
+        0,
+        4
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            9,
+            12,
+            12,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        -0.02,
+        1
+      ],
+      "to": [
+        7,
+        0,
+        4
+      ],
+      "light_emission": 15,
+      "faces": {
+        "down": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        16,
+        1
+      ],
+      "to": [
+        12,
+        16.02,
+        4
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            1,
+            12,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        16,
+        1
+      ],
+      "to": [
+        7,
+        16.02,
+        4
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            1,
+            7,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        16,
+        4
+      ],
+      "to": [
+        7,
+        16.02,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            4,
+            7,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        16,
+        4
+      ],
+      "to": [
+        15,
+        16.02,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            4,
+            15,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        16,
+        9
+      ],
+      "to": [
+        7,
+        16.02,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            9,
+            7,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        16,
+        9
+      ],
+      "to": [
+        15,
+        16.02,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            9,
+            15,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        16,
+        12
+      ],
+      "to": [
+        12,
+        16.02,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            12,
+            12,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        16,
+        12
+      ],
+      "to": [
+        7,
+        16.02,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        12,
+        -0.02
+      ],
+      "to": [
+        7,
+        15,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            1,
+            12,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        12,
+        -0.02
+      ],
+      "to": [
+        12,
+        15,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            1,
+            7,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        9,
+        -0.02
+      ],
+      "to": [
+        15,
+        12,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            4,
+            7,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        -0.02
+      ],
+      "to": [
+        7,
+        12,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            4,
+            15,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        4,
+        -0.02
+      ],
+      "to": [
+        15,
+        7,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            7,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        -0.02
+      ],
+      "to": [
+        7,
+        7,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            9,
+            15,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        -0.02
+      ],
+      "to": [
+        7,
+        4,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            12,
+            12,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        1,
+        -0.02
+      ],
+      "to": [
+        12,
+        4,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        12,
+        16
+      ],
+      "to": [
+        12,
+        15,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            1,
+            12,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        12,
+        16
+      ],
+      "to": [
+        7,
+        15,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            4,
+            1,
+            7,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        16
+      ],
+      "to": [
+        7,
+        12,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            4,
+            7,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        9,
+        16
+      ],
+      "to": [
+        15,
+        12,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            4,
+            15,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        16
+      ],
+      "to": [
+        7,
+        7,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            9,
+            7,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        4,
+        16
+      ],
+      "to": [
+        15,
+        7,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            9,
+            15,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        1,
+        16
+      ],
+      "to": [
+        12,
+        4,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            12,
+            12,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        16
+      ],
+      "to": [
+        7,
+        4,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        12,
+        9
+      ],
+      "to": [
+        0,
+        15,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            9,
+            1,
+            12,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        12,
+        4
+      ],
+      "to": [
+        0,
+        15,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            4,
+            1,
+            7,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        9,
+        1
+      ],
+      "to": [
+        0,
+        12,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            1,
+            4,
+            7,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        9,
+        9
+      ],
+      "to": [
+        0,
+        12,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            9,
+            4,
+            15,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        4,
+        1
+      ],
+      "to": [
+        0,
+        7,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            1,
+            9,
+            7,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        4,
+        9
+      ],
+      "to": [
+        0,
+        7,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            9,
+            9,
+            15,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        1,
+        9
+      ],
+      "to": [
+        0,
+        4,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            9,
+            12,
+            12,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        1,
+        4
+      ],
+      "to": [
+        0,
+        4,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        12,
+        4
+      ],
+      "to": [
+        16.02,
+        15,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            9,
+            1,
+            12,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        12,
+        9
+      ],
+      "to": [
+        16.02,
+        15,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            4,
+            1,
+            7,
+            4
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        9,
+        9
+      ],
+      "to": [
+        16.02,
+        12,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            4,
+            7,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        9,
+        1
+      ],
+      "to": [
+        16.02,
+        12,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            9,
+            4,
+            15,
+            7
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        4,
+        9
+      ],
+      "to": [
+        16.02,
+        7,
+        15
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            1,
+            9,
+            7,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        4,
+        1
+      ],
+      "to": [
+        16.02,
+        7,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            9,
+            9,
+            15,
+            12
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        1,
+        4
+      ],
+      "to": [
+        16.02,
+        4,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            9,
+            12,
+            12,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        1,
+        9
+      ],
+      "to": [
+        16.02,
+        4,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            4,
+            12,
+            7,
+            15
+          ],
+          "texture": "#glow_exposed_copper_bulb_lit",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#side",
+    "down": "#bottom",
+    "up": "#top",
+    "north": "#side",
+    "east": "#side",
+    "south": "#side",
+    "west": "#side",
+    "bottom": "minecraft:block/sculk_catalyst_bottom",
+    "side": "minecraft:block/sculk_catalyst_side",
+    "top": "minecraft:block/sculk_catalyst_top",
+    "glow_sculk_catalyst_top": "glowbloom:block/glow/sculk_catalyst_top",
+    "glow_sculk_catalyst_side": "glowbloom:block/glow/sculk_catalyst_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        16,
+        2
+      ],
+      "to": [
+        4,
+        16.02,
+        3
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            2,
+            4,
+            3
+          ],
+          "texture": "#glow_sculk_catalyst_top",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        16,
+        6
+      ],
+      "to": [
+        10,
+        16.02,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            6,
+            10,
+            7
+          ],
+          "texture": "#glow_sculk_catalyst_top",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        16,
+        8
+      ],
+      "to": [
+        3,
+        16.02,
+        9
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            8,
+            3,
+            9
+          ],
+          "texture": "#glow_sculk_catalyst_top",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        16,
+        11
+      ],
+      "to": [
+        13,
+        16.02,
+        12
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            12,
+            11,
+            13,
+            12
+          ],
+          "texture": "#glow_sculk_catalyst_top",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        16,
+        15
+      ],
+      "to": [
+        10,
+        16.02,
+        16
+      ],
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "uv": [
+            9,
+            15,
+            10,
+            16
+          ],
+          "texture": "#glow_sculk_catalyst_top",
+          "cullface": "up"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        13,
+        -0.02
+      ],
+      "to": [
+        13,
+        14,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            2,
+            4,
+            3
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        9,
+        -0.02
+      ],
+      "to": [
+        7,
+        10,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            6,
+            10,
+            7
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        13,
+        16
+      ],
+      "to": [
+        4,
+        14,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            3,
+            2,
+            4,
+            3
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        9,
+        16
+      ],
+      "to": [
+        10,
+        10,
+        16.02
+      ],
+      "light_emission": 15,
+      "faces": {
+        "south": {
+          "uv": [
+            9,
+            6,
+            10,
+            7
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "south"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        13,
+        3
+      ],
+      "to": [
+        0,
+        14,
+        4
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            3,
+            2,
+            4,
+            3
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.02,
+        9,
+        9
+      ],
+      "to": [
+        0,
+        10,
+        10
+      ],
+      "light_emission": 15,
+      "faces": {
+        "west": {
+          "uv": [
+            9,
+            6,
+            10,
+            7
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        13,
+        12
+      ],
+      "to": [
+        16.02,
+        14,
+        13
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            3,
+            2,
+            4,
+            3
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        9,
+        6
+      ],
+      "to": [
+        16.02,
+        10,
+        7
+      ],
+      "light_emission": 15,
+      "faces": {
+        "east": {
+          "uv": [
+            9,
+            6,
+            10,
+            7
+          ],
+          "texture": "#glow_sculk_catalyst_side",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

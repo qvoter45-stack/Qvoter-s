@@ -1,0 +1,182 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#front",
+    "down": "#bottom",
+    "up": "#top",
+    "north": "#front",
+    "east": "#side",
+    "south": "#side",
+    "west": "#side",
+    "bottom": "#top",
+    "front": "minecraft:block/furnace_front_on",
+    "side": "minecraft:block/furnace_side",
+    "top": "minecraft:block/furnace_top",
+    "glow_furnace_front_on": "glowbloom:block/glow/furnace_front_on"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        -0.02
+      ],
+      "to": [
+        5,
+        5,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            11,
+            12,
+            12
+          ],
+          "texture": "#glow_furnace_front_on",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        -0.02
+      ],
+      "to": [
+        10,
+        4,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            12,
+            12,
+            13
+          ],
+          "texture": "#glow_furnace_front_on",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        3,
+        -0.02
+      ],
+      "to": [
+        12,
+        4,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            12,
+            5,
+            13
+          ],
+          "texture": "#glow_furnace_front_on",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        -0.02
+      ],
+      "to": [
+        12,
+        3,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            13,
+            12,
+            14
+          ],
+          "texture": "#glow_furnace_front_on",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        -0.02
+      ],
+      "to": [
+        13,
+        2,
+        0
+      ],
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#glow_furnace_front_on",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}
