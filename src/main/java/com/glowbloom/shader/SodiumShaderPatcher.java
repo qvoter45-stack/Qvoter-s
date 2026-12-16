@@ -56,7 +56,7 @@ public final class SodiumShaderPatcher {
         if (!s.contains(a1) || !s.contains(a2) || !s.contains(a3) || s.contains("gbTexel")) {
             return s;
         }
-        s = s.replace(a1, a1 + "\nlayout(location = 4) in vec3 v_GbPos;\nlayout(location = 5) in float v_GbTime;");
+        s = s.replace(a1, a1 + "\nlayout(location = 4) in vec3 v_GbPos;\nlayout(location = 5) in float v_GbTime;\n" + FoamTextures.glsl());
         s = s.replace(a2, "vec4 gbTexel = color;\n    " + a2 + "\n" + FOAM);
         s = s.replace(a3, a3 + "\n" + GLSL);
         return s;
@@ -70,30 +70,46 @@ public final class SodiumShaderPatcher {
         const float gbTrans = 0.0;
         #endif
         // the fluid mixin stores a 4-bit "shore on this side" code in the vertex alpha: N=1 S=2 W=4 E=8
-        float gbCodeF = floor((1.0 - v_Color.a) * 255.0 + 0.5);
-        if (gbTrans > 0.5 && gbCodeF >= 1.0 && gbCodeF <= 15.0) {
-            int gbCode = int(gbCodeF);
+        // water (translucent pass): alpha byte = 255 - code, lava (solid pass): alpha byte = 240 - code
+        float gbAb = floor(v_Color.a * 255.0 + 0.5);
+        float gbCodeW = 255.0 - gbAb;
+        float gbCodeL = 240.0 - gbAb;
+        bool gbWater = gbTrans > 0.5 && gbCodeW >= 1.0 && gbCodeW <= 15.0;
+        bool gbLava = gbTrans < 0.5 && gbCodeL >= 1.0 && gbCodeL <= 15.0;
+        if (gbWater || gbLava) {
+            int gbCode = int(gbWater ? gbCodeW : gbCodeL);
             vec2 gbBlk = floor(v_GbPos.xz - 0.001);
             vec2 gbLoc = clamp(v_GbPos.xz - gbBlk, 0.0, 1.0);
             float gbT = v_GbTime * 0.001;
             float gbD = 99.0;
             float gbAlong = 0.0;
             float gbSide = 0.0;
-            if ((gbCode & 1) != 0) { float d = gbLoc.y * 16.0;         if (d < gbD) { gbD = d; gbAlong = gbBlk.x * 16.0 + floor(gbLoc.x * 16.0); gbSide = 1.0; } }
-            if ((gbCode & 2) != 0) { float d = (1.0 - gbLoc.y) * 16.0; if (d < gbD) { gbD = d; gbAlong = gbBlk.x * 16.0 + floor(gbLoc.x * 16.0); gbSide = 2.0; } }
-            if ((gbCode & 4) != 0) { float d = gbLoc.x * 16.0;         if (d < gbD) { gbD = d; gbAlong = gbBlk.y * 16.0 + floor(gbLoc.y * 16.0); gbSide = 3.0; } }
-            if ((gbCode & 8) != 0) { float d = (1.0 - gbLoc.x) * 16.0; if (d < gbD) { gbD = d; gbAlong = gbBlk.y * 16.0 + floor(gbLoc.y * 16.0); gbSide = 4.0; } }
-            // the pattern drifts along the shore with time, and every spot slowly breathes in and out
-            float gbN = fract(sin(dot(vec2(gbAlong + floor(gbT * 1.5), gbSide * 17.0), vec2(12.9898, 78.233))) * 43758.5453);
-            float gbW = clamp(2.0 + floor(gbN * 2.99 + 0.6 * sin(gbT * 1.6 + gbN * 6.2832)), 2.0, 4.0);
-            float gbDq = floor(gbD);
+            if ((gbCode & 1) != 0) { float d = gbLoc.y * 16.0;         if (d < gbD) { gbD = d; gbAlong = floor(gbLoc.x * 16.0); gbSide = 1.0; } }
+            if ((gbCode & 2) != 0) { float d = (1.0 - gbLoc.y) * 16.0; if (d < gbD) { gbD = d; gbAlong = floor(gbLoc.x * 16.0); gbSide = 2.0; } }
+            if ((gbCode & 4) != 0) { float d = gbLoc.x * 16.0;         if (d < gbD) { gbD = d; gbAlong = floor(gbLoc.y * 16.0); gbSide = 3.0; } }
+            if ((gbCode & 8) != 0) { float d = (1.0 - gbLoc.x) * 16.0; if (d < gbD) { gbD = d; gbAlong = floor(gbLoc.y * 16.0); gbSide = 4.0; } }
+            // every block starts the 16-pixel foam strip at a different place, and the strip slowly drifts along the shore
+            float gbBlkH = fract(sin(dot(gbBlk, vec2(12.9898, 78.233))) * 43758.5453);
+            int gbCol = int(mod(gbAlong + floor(gbT * 1.0) + floor(gbBlkH * 16.0) + gbSide * 3.0, 16.0));
+            int gbRow = int(floor(gbD));
             color.a /= max(v_Color.a, 0.5); // give back the alpha that carried the code
-            if (gbDq < gbW) {
-                float gbBlueW = gbW > 3.5 ? 2.0 : 1.0;
-                vec3 gbFoamCol = gbDq >= gbW - gbBlueW ? vec3(0.68, 0.83, 0.97) : vec3(0.95, 0.98, 1.0);
-                float gbLightN = clamp(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.15, 1.0);
-                color.rgb = gbFoamCol * gbLightN;
-                color.a = 0.92;
+            if (gbRow < 4) {
+                if (gbWater) {
+                    int gbFr = int(mod(floor(gbT * 3.0), float(GB_WFRAMES)));
+                    vec4 gbFc = GB_WFOAM[(gbFr * 4 + gbRow) * 16 + gbCol];
+                    if (gbFc.a > 0.02) {
+                        float gbLightN = clamp(max(v_Color.r, max(v_Color.g, v_Color.b)), 0.15, 1.0);
+                        color.rgb = gbFc.rgb * gbLightN;
+                        color.a = gbFc.a;
+                    }
+                } else {
+                    int gbFr = int(mod(floor(gbT * 3.0), float(GB_LFRAMES)));
+                    vec4 gbFc = GB_LFOAM[(gbFr * 4 + gbRow) * 16 + gbCol];
+                    if (gbFc.a > 0.02) {
+                        gbTexel.rgb = gbFc.rgb;
+                        color.rgb = gbFc.rgb * v_Color.rgb;
+                    }
+                }
             }
         }
     }""";
@@ -108,7 +124,9 @@ public final class SodiumShaderPatcher {
         const float gbCutout = 0.0;
         #endif
         float gbPeak = max(gbTexel.r, max(gbTexel.g, gbTexel.b));
-        float gbEmit = step(0.99, v_Color.a) * (1.0 - step(0.999, v_Color.a)); // quads tagged by the mixin
+        float gbAbE = floor(v_Color.a * 255.0 + 0.5);
+        float gbLavaShore = step(1.0, 240.0 - gbAbE) * step(240.0 - gbAbE, 15.0) * (1.0 - gbBlended);
+        float gbEmit = max(step(0.99, v_Color.a) * (1.0 - step(0.999, v_Color.a)), gbLavaShore); // tagged by the mixin
         // sculk dots: bright cyan, glow even in darkness
         float gbCyan = smoothstep(0.45, 0.60, min(gbTexel.g, gbTexel.b)) * (1.0 - smoothstep(0.30, 0.45, gbTexel.r));
         // amethyst CRYSTALS only (cutout pass); the amethyst block is opaque and stays plain

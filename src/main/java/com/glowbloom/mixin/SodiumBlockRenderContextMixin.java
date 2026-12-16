@@ -2,6 +2,7 @@ package com.glowbloom.mixin;
 
 import com.glowbloom.config.GlowBloomConfig;
 import com.glowbloom.util.BurnTags;
+import com.glowbloom.util.OverlayBlocks;
 import net.caffeinemc.mods.sodium.client.model.light.LightMode;
 import net.caffeinemc.mods.sodium.client.model.light.data.QuadLightData;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
@@ -48,7 +49,9 @@ public abstract class SodiumBlockRenderContextMixin {
     @Inject(method = "shadeQuad", at = @At("RETURN"), require = 0)
     private void glowbloom$tagEmitters(MutableQuadViewImpl quad, LightMode lightMode, boolean emissive,
                                        SodiumShadeMode shadeMode, CallbackInfo ci) {
-        boolean stateEmitter = this.state != null && this.state.getLightEmission() >= GlowBloomConfig.get().minEmission;
+        GlowBloomConfig cfg = GlowBloomConfig.get();
+        boolean stateEmitter = this.state != null && this.state.getLightEmission() >= cfg.minEmission
+                && !(cfg.overlayReplacesAuto && OverlayBlocks.has(this.state));
         if (!emissive && !stateEmitter) {
             glowbloom$tagBurning(quad);
             return;

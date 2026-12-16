@@ -25,7 +25,7 @@ public final class GlowBloomScreen {
 
     /** Settings that need the resource reload / chunk rebuild; fog does not. */
     private static int visualHash(GlowBloomConfig c) {
-        return Objects.hash(c.enabled, c.intensity, c.spread, c.sourceBoost, c.minEmission, c.fallback, c.foam, c.burn);
+        return Objects.hash(c.enabled, c.intensity, c.spread, c.sourceBoost, c.minEmission, c.fallback, c.foam, c.burn, c.lavaFoam, c.overlayReplacesAuto);
     }
 
     public static Screen create(Screen parent) {
@@ -62,15 +62,21 @@ public final class GlowBloomScreen {
 
         // ---------------- Water and fire ----------------
         Option<Boolean> foam = tick("Піна на воді",
-                "Анімована піна біля берега (2-4 пікселі). Після зміни чанки перебудовуються.",
+                "Піна біля берега. Текстура: config/glowbloom/water_foam.png (після зміни F3+T). Чанки перебудовуються.",
                 def.foam, () -> cfg.foam, v -> cfg.foam = v);
+        Option<Boolean> lavaFoam = tick("Край лави (кірка)",
+                "Намальований край біля берега лави. Текстура: config/glowbloom/lava_foam.png (F3+T після зміни).",
+                def.lavaFoam, () -> cfg.lavaFoam, v -> cfg.lavaFoam = v);
+        Option<Boolean> replace = tick("Накладки замінюють авто-світіння",
+                "Для блоків з намальованою накладкою (мідні лампи, піч, гарбуз...) світяться лише намальовані пікселі.",
+                def.overlayReplacesAuto, () -> cfg.overlayReplacesAuto, v -> cfg.overlayReplacesAuto = v);
         Option<Boolean> burn = tick("Підпалини від вогню",
                 "Коли вогонь торкається дерева, листя чи вовни, на сусідній грані з'являється жар і обвуглені плями.",
                 def.burn, () -> cfg.burn, v -> cfg.burn = v);
 
         ConfigCategory world = ConfigCategory.createBuilder()
                 .name(Component.literal("Вода і вогонь"))
-                .option(foam).option(burn)
+                .option(foam).option(lavaFoam).option(burn).option(replace)
                 .build();
 
         // ---------------- Fog by biome ----------------

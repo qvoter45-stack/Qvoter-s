@@ -37,6 +37,10 @@ public final class GlowBloomConfig {
     public boolean fogEnabled = true;
     /** Fog settings per biome id, e.g. "minecraft:deep_dark". Missing ids use the built-in presets. */
     public Map<String, BiomeFog> biomeFog = new LinkedHashMap<>();
+    /** Hand-drawn overlays replace the automatic bright-pixel glow on those blocks (copper bulbs, furnace...). */
+    public boolean overlayReplacesAuto = true;
+    /** Hot crust/edge along the shore of lava. */
+    public boolean lavaFoam = true;
     /** Foam along the shore of still water. */
     public boolean foam = true;
     /** Glow for ordinary bright things that are not marked as emissive (0 = off). */

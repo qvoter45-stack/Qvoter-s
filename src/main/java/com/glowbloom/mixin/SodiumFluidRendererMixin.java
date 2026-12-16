@@ -38,8 +38,19 @@ public abstract class SodiumFluidRendererMixin {
                                     ColorProvider<FluidState> colorProvider, FluidState fluidState, CallbackInfo ci) {
         if (fluidState.is(FluidTags.LAVA)) {
             Arrays.fill(this.brightness, 1.0f);
+            int lavaAlpha = 254; // plain light-source tag
+            if (dir == Direction.UP && GlowBloomConfig.get().lavaFoam && GlowBloomConfig.get().enabled) {
+                int lcode = 0;
+                if (glowbloom$notLava(level, pos.offset(0, 0, -1))) lcode |= 1;
+                if (glowbloom$notLava(level, pos.offset(0, 0, 1))) lcode |= 2;
+                if (glowbloom$notLava(level, pos.offset(-1, 0, 0))) lcode |= 4;
+                if (glowbloom$notLava(level, pos.offset(1, 0, 0))) lcode |= 8;
+                if (lcode != 0) {
+                    lavaAlpha = 240 - lcode; // shore code, the shader reads it and also treats it as a light source
+                }
+            }
             for (int i = 0; i < 4; i++) {
-                this.quadColors[i] = (this.quadColors[i] & 0x00FFFFFF) | 0xFE000000;
+                this.quadColors[i] = (this.quadColors[i] & 0x00FFFFFF) | (lavaAlpha << 24);
             }
             return;
         }
@@ -61,6 +72,11 @@ public abstract class SodiumFluidRendererMixin {
                 }
             }
         }
+    }
+
+    @org.spongepowered.asm.mixin.Unique
+    private static boolean glowbloom$notLava(LevelSlice level, BlockPos p) {
+        return !level.getBlockState(p).getFluidState().is(FluidTags.LAVA);
     }
 
     @org.spongepowered.asm.mixin.Unique
