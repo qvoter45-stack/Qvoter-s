@@ -42,8 +42,8 @@ public final class GlowBloomScreen {
                 "Наскільки далеко розходиться ореол. 0 - тільки вузьке сяйво.",
                 def.spread, () -> cfg.spread, v -> cfg.spread = v, 0.0f, 2.0f, 0.05f);
         Option<Float> boost = slider("Яскравість джерел (руди, лава, глоустоун)",
-                "Наскільки яскраво світні пікселі потрапляють у bloom.",
-                def.sourceBoost, () -> cfg.sourceBoost, v -> cfg.sourceBoost = v, 0.3f, 3.0f, 0.05f);
+                "Наскільки яскраво світні пікселі потрапляють у bloom (ця яскравість може бути у кілька разів вищою за біле). Більше значення дає більший і яскравіший ореол.",
+                def.sourceBoost, () -> cfg.sourceBoost, v -> cfg.sourceBoost = v, 0.5f, 10.0f, 0.1f);
         Option<Integer> minEmission = Option.<Integer>createBuilder()
                 .name(Component.literal("Мін. світіння блока для плоского вигляду"))
                 .description(OptionDescription.of(Component.literal(

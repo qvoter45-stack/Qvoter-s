@@ -21,14 +21,18 @@ public final class GlowBloomConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static volatile GlowBloomConfig instance;
 
+    /** Settings generation; when it is older than VERSION the bloom values are reset to the new defaults. */
+    public int configVersion = 0;
+    public static final int VERSION = 3;
+
     /** Master switch. */
     public boolean enabled = true;
     /** Overall bloom strength. */
-    public float intensity = 0.45f;
+    public float intensity = 0.5f;
     /** How far the glow spreads (scales the wide blur levels). */
     public float spread = 0.8f;
     /** Brightness of glowing sources (ores, lava, glowstone...) that is fed into the blur. */
-    public float sourceBoost = 1.0f;
+    public float sourceBoost = 4.0f;
     /** Blocks that emit at least this much light (1-15) are drawn flat and fully bright, without side shading. */
     public int minEmission = 3;
     /** Glowing embers and char on wood/leaves/wool faces that touch fire. */
@@ -69,13 +73,25 @@ public final class GlowBloomConfig {
             try (Reader r = Files.newBufferedReader(p)) {
                 GlowBloomConfig c = GSON.fromJson(r, GlowBloomConfig.class);
                 if (c != null) {
+                    if (c.configVersion < VERSION) {
+                        // the bloom pipeline changed (HDR sources, round halo): old tuned values would make it invisible
+                        GlowBloomConfig d = new GlowBloomConfig();
+                        c.intensity = d.intensity;
+                        c.spread = d.spread;
+                        c.sourceBoost = d.sourceBoost;
+                        c.fallback = d.fallback;
+                        c.configVersion = VERSION;
+                        c.save();
+                    }
                     return c;
                 }
             } catch (Exception ignored) {
                 // fall through to defaults
             }
         }
-        return new GlowBloomConfig();
+        GlowBloomConfig fresh = new GlowBloomConfig();
+        fresh.configVersion = VERSION;
+        return fresh;
     }
 
     public BiomeFog fogFor(String id) {
@@ -107,7 +123,7 @@ public final class GlowBloomConfig {
         if (groups.containsKey("UpConfig")) {
             // how much of the wider glow is carried up the pyramid: this sets the size of the round halo
             out.put("UpConfig", List.of(
-                    new UniformValue.Vec4Uniform(new Vector4f(0.75f * c.spread, 0.0f, 0.0f, 0.0f))));
+                    new UniformValue.Vec4Uniform(new Vector4f(1.125f * c.spread, 0.0f, 0.0f, 0.0f))));
         }
         if (groups.containsKey("CompositeConfig")) {
             out.put("CompositeConfig", List.of(

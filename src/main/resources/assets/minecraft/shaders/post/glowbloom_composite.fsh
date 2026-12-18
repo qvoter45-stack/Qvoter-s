@@ -18,9 +18,12 @@ layout(std140) uniform CompositeConfig {
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
+const float RANGE = 8.0;
+
 void main() {
     vec3 scene = texture(SceneSampler, texCoord).rgb;
-    vec3 glow = texture(BloomSampler, texCoord).rgb * Mix.x * Mix.yzw;
+    vec3 s = texture(BloomSampler, texCoord).rgb;
+    vec3 glow = s * s * RANGE * Mix.x * Mix.yzw;
     glow = vec3(1.0) - exp(-glow); // soft clip: small values stay linear, big ones never exceed 1
     fragColor = vec4(scene + glow, 1.0);
 }
