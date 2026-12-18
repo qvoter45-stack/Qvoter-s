@@ -76,7 +76,17 @@ public abstract class SodiumBlockRenderContextMixin {
      */
     @org.spongepowered.asm.mixin.Unique
     private void glowbloom$tagBurning(MutableQuadViewImpl quad) {
-        if (!GlowBloomConfig.get().burn || this.state == null || this.level == null || this.pos == null) {
+        GlowBloomConfig cfg = GlowBloomConfig.get();
+        if (!cfg.enabled || !cfg.burn || this.state == null || this.level == null || this.pos == null) {
+            return;
+        }
+        Direction face = quad.sodium$getLightFace();
+        if (face == null) {
+            return;
+        }
+        // cheapest test first: almost every neighbour is not fire
+        BlockState nb = this.level.getBlockState(this.pos.relative(face));
+        if (!nb.is(BlockTags.FIRE)) {
             return;
         }
         BlockState st = this.state;
@@ -84,14 +94,6 @@ public abstract class SodiumBlockRenderContextMixin {
                 || st.is(BlockTags.WOOL) || st.is(BlockTags.WOODEN_STAIRS) || st.is(BlockTags.WOODEN_SLABS)
                 || st.is(BlockTags.WOODEN_FENCES);
         if (!burns) {
-            return;
-        }
-        Direction face = quad.sodium$getLightFace();
-        if (face == null) {
-            return;
-        }
-        BlockState nb = this.level.getBlockState(this.pos.relative(face));
-        if (!nb.is(BlockTags.FIRE)) {
             return;
         }
         int alpha = nb.is(Blocks.SOUL_FIRE) ? 248 : 250;

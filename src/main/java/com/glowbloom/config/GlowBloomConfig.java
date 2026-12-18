@@ -91,9 +91,9 @@ public final class GlowBloomConfig {
         }
     }
 
-    /** Called from PostPassMixin: swaps the uniform groups of our two passes for the configured values. */
+    /** Called from PostPassMixin: swaps the uniform groups of our passes for the configured values. */
     public static Map<String, List<UniformValue>> tune(Map<String, List<UniformValue>> groups) {
-        if (!groups.containsKey("PrefilterConfig") && !groups.containsKey("CompositeConfig")) {
+        if (!groups.containsKey("PrefilterConfig") && !groups.containsKey("UpConfig") && !groups.containsKey("CompositeConfig")) {
             return groups;
         }
         GlowBloomConfig c = get();
@@ -104,10 +104,13 @@ public final class GlowBloomConfig {
                     new UniformValue.Vec4Uniform(new Vector4f(0.85f, 0.15f, 0.75f, c.fallback * on)),
                     new UniformValue.Vec4Uniform(new Vector4f(c.sourceBoost * on, 0.0f, 0.0f, 0.0f))));
         }
+        if (groups.containsKey("UpConfig")) {
+            // how much of the wider glow is carried up the pyramid: this sets the size of the round halo
+            out.put("UpConfig", List.of(
+                    new UniformValue.Vec4Uniform(new Vector4f(0.75f * c.spread, 0.0f, 0.0f, 0.0f))));
+        }
         if (groups.containsKey("CompositeConfig")) {
-            float s = c.spread;
             out.put("CompositeConfig", List.of(
-                    new UniformValue.Vec4Uniform(new Vector4f(1.0f, 0.8f * s, 0.5f * s, 0.3f * s)),
                     new UniformValue.Vec4Uniform(new Vector4f(c.intensity * on, 1.0f, 1.0f, 1.0f))));
         }
         return out;

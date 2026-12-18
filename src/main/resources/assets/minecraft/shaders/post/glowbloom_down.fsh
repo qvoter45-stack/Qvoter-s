@@ -8,6 +8,11 @@ layout(std140) uniform SamplerInfo {
     vec2 InSize;
 };
 
+// x = gain: coarse levels hold small values, so they are stored brighter (8-bit buffers) and un-gained later
+layout(std140) uniform DownConfig {
+    vec4 Gain;
+};
+
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
@@ -32,5 +37,5 @@ void main() {
                 + (a + c + g + i) * 0.03125
                 + (b + d + f + h) * 0.0625
                 + (j + k + l + m) * 0.125;
-    fragColor = vec4(result, 1.0);
+    fragColor = vec4(clamp(result * Gain.x, 0.0, 1.0), 1.0);
 }
