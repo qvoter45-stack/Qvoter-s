@@ -60,7 +60,7 @@ public abstract class SodiumFluidRendererMixin {
                 return;
             }
             // Foam: a 4-bit code says on which sides (N=1, S=2, W=4, E=8) the neighbour is not water.
-            // It is stored in the vertex alpha (255 - code); the terrain shader draws the foam band from it.
+            // It is stored in the vertex alpha (247 - code); the terrain shader draws the foam band from it.
             int code = 0;
             if (glowbloom$notWater(level, pos.offset(0, 0, -1))) code |= 1;
             if (glowbloom$notWater(level, pos.offset(0, 0, 1))) code |= 2;
@@ -68,7 +68,7 @@ public abstract class SodiumFluidRendererMixin {
             if (glowbloom$notWater(level, pos.offset(1, 0, 0))) code |= 8;
             if (code != 0) {
                 for (int i = 0; i < 4; i++) {
-                    this.quadColors[i] = (this.quadColors[i] & 0x00FFFFFF) | ((255 - code) << 24);
+                    this.quadColors[i] = (this.quadColors[i] & 0x00FFFFFF) | ((247 - code) << 24);
                 }
             }
         }

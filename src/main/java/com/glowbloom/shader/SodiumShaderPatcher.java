@@ -89,9 +89,9 @@ public final class SodiumShaderPatcher {
         const float gbTrans = 0.0;
         #endif
         // the fluid mixin stores a 4-bit shore code in the vertex alpha: N=1 S=2 W=4 E=8
-        // water (translucent pass): alpha byte = 255 - code, lava (solid pass): alpha byte = 240 - code
+        // water (translucent pass): alpha byte = 247 - code (never 254/250/248, the emitter and burn tags), lava (solid pass): alpha byte = 240 - code
         float gbAb = floor(v_Color.a * 255.0 + 0.5);
-        float gbCodeW = 255.0 - gbAb;
+        float gbCodeW = 247.0 - gbAb;
         float gbCodeL = 240.0 - gbAb;
         bool gbWater = gbTrans > 0.5 && gbCodeW >= 1.0 && gbCodeW <= 15.0;
         bool gbLava = gbTrans < 0.5 && gbCodeL >= 1.0 && gbCodeL <= 15.0;
