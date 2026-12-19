@@ -155,6 +155,7 @@ public final class SodiumShaderPatcher {
         const float gbBlended = 0.0;
         const float gbCutout = 0.0;
         #endif
+        if (gbBlended < 0.5) { // constant: the whole block disappears from the translucent (water, glass) variant
         float gbAbE = floor(v_Color.a * 255.0 + 0.5);
         // pixels tagged by the mixins (emitter 254, burning 250/248, lava shore 225..239), cyan sculk dots, amethyst
         bool gbTag = gbAbE > 200.0 && gbAbE < 254.5;
@@ -211,6 +212,7 @@ public final class SodiumShaderPatcher {
 """;
 
     private static final String MARK_CLOSE = """
+        }
         }
     }""";
 }
